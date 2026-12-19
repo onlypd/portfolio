@@ -68,8 +68,8 @@ header {
   position: fixed;
   inset: 0 0 auto;
   z-index: 10;
-  background: color-mix(in srgb, var(--bg) 72%, transparent);
-  backdrop-filter: blur(24px);
+  background: color-mix(in srgb, var(--bg) 87%, transparent);
+  backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
 }
 .bar,

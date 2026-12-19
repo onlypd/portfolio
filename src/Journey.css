@@ -149,13 +149,13 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  height: 86vmax;
-  width: 86vmax;
+  height: 43vmax;
+  width: 43vmax;
   border-radius: 50%;
   border: 1px solid var(--accent);
   box-shadow:
-    0 0 2vmax 1vmax var(--glow),
-    inset 0 0 3vmax 1vmax var(--glow);
+    0 0 1vmax 0.5vmax var(--glow),
+    inset 0 0 1.5vmax 0.5vmax var(--glow);
   animation: expand 0.92s cubic-bezier(0.49, 0.02, 0.67, 0.56) both;
 }
 .second {
@@ -165,10 +165,10 @@
 }
 @keyframes expand {
   from {
-    transform: translate(-50%, -50%) scale(0.035);
+    transform: translate(-50%, -50%) scale(0.07);
   }
   to {
-    transform: translate(-50%, -50%) scale(1.9);
+    transform: translate(-50%, -50%) scale(3.8);
   }
 }
 .portal b {
@@ -308,7 +308,7 @@
 .aurora {
   position: absolute;
   inset: -20%;
-  filter: blur(12px);
+  filter: blur(6px);
   opacity: 0.55;
 }
 .aurora b {
@@ -417,7 +417,7 @@
     opacity: 0;
     transform: perspective(360px) translate3d(0.14em, 0.6em, -94px)
       rotateX(-88deg);
-    filter: blur(7px);
+    filter: blur(2px);
   }
   66% {
     opacity: 1;
@@ -449,7 +449,7 @@ footer.arrived > :is(img, a, .actions) {
   from {
     opacity: 0;
     translate: 0 34px;
-    filter: blur(5px);
+    filter: blur(2px);
   }
 }
 .copy .role,
@@ -502,9 +502,14 @@ article strong {
 }
 @supports (animation-timeline: view()) {
   :is(.copy, .headline.arrived, article, .skill-card, .experience-card) {
-    animation: vanish linear both;
+    /* The production CSS optimizer can move the animation shorthand after
+       animation-timeline, resetting it to auto and hiding the text on load. */
+    animation-name: vanish;
+    animation-duration: auto;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
     animation-timeline: view();
-    animation-range: exit 18% exit 94%;
+    animation-range: exit 62% exit 100%;
   }
   @keyframes vanish {
     from {
@@ -772,8 +777,8 @@ footer img {
   position: absolute;
   bottom: -14%;
   height: 85%;
-  left: -80%;
-  right: -80%;
+  left: -40%;
+  right: -40%;
   transform: rotateX(61deg);
   background-image:
     linear-gradient(to right, var(--accent) 1px, transparent 1px),
@@ -788,7 +793,7 @@ footer img {
 }
 @keyframes flow {
   to {
-    background-position: 0 28px;
+    transform: rotateX(61deg) translateY(28px);
   }
 }
 [data-sky="hero"] .floor,

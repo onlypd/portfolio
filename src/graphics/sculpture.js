@@ -43,7 +43,7 @@ export function mountSculpture(canvas) {
       -1.06 * Math.sin(3 * a),
     );
   };
-  const geometry = new THREE.TubeGeometry(path, 240, 0.83, 56, true);
+  const geometry = new THREE.TubeGeometry(path, 192, 0.83, 48, true);
   const material = new THREE.ShaderMaterial({
     fragmentShader,
     vertexShader: `
@@ -66,28 +66,59 @@ export function mountSculpture(canvas) {
     x = e.clientX / window.innerWidth - 0.5;
     y = e.clientY / window.innerHeight - 0.5;
   }
+  // Limit fill cost on dense screens and adapt if frames miss their budget.
+  let quality = 1,
+    previous = 0,
+    samples = 0,
+    elapsed = 0;
   function resize() {
     const size = Math.max(
       1,
       Math.min(
-        1280,
-        Math.round(canvas.clientWidth * Math.min(2, window.devicePixelRatio)),
+        1024,
+        Math.round(
+          canvas.clientWidth * Math.min(1.6, window.devicePixelRatio) * quality,
+        ),
       ),
     );
     if (canvas.width !== size) renderer.setSize(size, size, false);
   }
   function draw(time) {
     frame = requestAnimationFrame(draw);
+    const interval = time - previous;
+    if (interval < 15) return;
+    previous = time;
+    if (interval < 500) {
+      elapsed += interval;
+      if (++samples === 8) {
+        const average = elapsed / samples;
+        const next =
+          average > 55
+            ? 0.5
+            : average > 36
+              ? Math.max(0.5, quality - 0.15)
+              : average < 21
+                ? Math.min(1, quality + 0.1)
+                : quality;
+        if (quality !== next) {
+          quality = next;
+          resize();
+        }
+        samples = elapsed = 0;
+      }
+    }
+    const smoothing = 1 - Math.exp(-Math.min(interval, 60) / 200);
     const progress = window.scrollY / window.innerHeight;
     knot.rotation.x +=
-      (-0.22 + y * 0.45 + progress * 2 - knot.rotation.x) * 0.08;
+      (-0.22 + y * 0.45 + progress * 2 - knot.rotation.x) * smoothing;
     knot.rotation.y +=
-      (0.32 + x * 0.55 + progress * 3 - knot.rotation.y) * 0.08;
+      (0.32 + x * 0.55 + progress * 3 - knot.rotation.y) * smoothing;
     knot.rotation.z = 0.68 + time * 0.000075 + progress;
     renderer.render(scene, camera);
     if (!art.classList.contains("live")) art.classList.add("live");
   }
   function deactivate() {
+    previous = samples = elapsed = 0;
     cancelAnimationFrame(frame);
     frame = undefined;
     window.removeEventListener("pointermove", pointer);

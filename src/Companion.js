@@ -31,7 +31,9 @@ export function startCompanion(el, journey) {
     live = false;
   function animate(now) {
     frame = requestAnimationFrame(animate);
-    if (now - last < 32) return;
+    // Keep the walk responsive. Idle poses need fewer GPU updates.
+    const idle = now - greeting > 3500 && Math.abs(journey.x - x) < 0.0001;
+    if (now - last < (idle ? 49 : 15)) return;
     const dt = Math.min(0.09, (now - last) / 1000);
     last = now;
     const dx = (journey.x - x) * (1 - Math.exp(-dt * 12));
@@ -64,7 +66,9 @@ export function startCompanion(el, journey) {
       : pose === 0
         ? ((now * 0.001) / durations[0]) % 1
         : elapsed / durations[pose];
-    const ready = Boolean(render?.(pose, phase, direction, journey.progress));
+    const ready = Boolean(
+      render?.(pose, phase, direction, journey.progress, now),
+    );
     if (live !== ready) {
       live = ready;
       el.classList.toggle("live", live);

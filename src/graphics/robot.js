@@ -15,11 +15,9 @@ export async function createStage(canvas, signal, poses) {
     antialias: true,
   });
   const guide = canvas.parentElement;
+  let density = Math.min(1.5, window.devicePixelRatio);
   function resize() {
-    const height = Math.min(
-      360,
-      Math.round(guide.clientWidth * Math.min(2, window.devicePixelRatio)),
-    );
+    const height = Math.min(272, Math.round(guide.clientWidth * density));
     if (height && canvas.height !== height)
       renderer.setSize(Math.round(height * 1.8), height, false);
   }
@@ -70,8 +68,21 @@ export async function createStage(canvas, signal, poses) {
     sizes?.disconnect();
     renderer.dispose();
   });
-  return (pose, phase, direction, progress) => {
+  // The guide moves with the compositor. Its small 3D surface need not be
+  // rendered at the full refresh rate of a high-frequency display.
+  let lastDraw = 0,
+    slowFrames = 0;
+  return (pose, phase, direction, progress, now) => {
     if (renderer.getContext().isContextLost()) return false;
+    const delta = now - lastDraw;
+    if (delta < 31) return true;
+    lastDraw = now;
+    if (delta > 68 && delta < 500) slowFrames++;
+    else slowFrames = Math.max(0, slowFrames - 1);
+    if (slowFrames >= 6 && density > 1) {
+      density = 1;
+      resize();
+    }
     if (!requested && progress > 0.65) {
       requested = true;
       loader.load("/lantern.glb", addLantern);
