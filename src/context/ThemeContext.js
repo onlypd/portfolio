@@ -1,33 +1,36 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect } from "react";
 
 const ThemeContext = createContext();
-
-export const useTheme = () => {
+const storageKey = "portfolio-theme";
+export function useTheme() {
   const context = useContext(ThemeContext);
-  if (!context) {
-    throw new Error('useTheme must be used within a ThemeProvider');
-  }
+  if (!context) throw new Error("useTheme must be used within a ThemeProvider");
   return context;
-};
+}
 
-export const ThemeProvider = ({ children }) => {
-  const [theme, setTheme] = useState(() => {
-    const saved = localStorage.getItem('portfolio-theme');
-    return saved || 'light';
-  });
+function initialTheme() {
+  try {
+    return localStorage.getItem(storageKey) === "light" ? "light" : "dark";
+  } catch {
+    return "dark";
+  }
+}
 
+export function ThemeProvider({ children }) {
+  const [theme, setTheme] = useState(initialTheme);
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('portfolio-theme', theme);
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem(storageKey, theme);
+    } catch {
+      // Embedded browsers may restrict storage. The theme still works in memory.
+    }
   }, [theme]);
-
-  const toggleTheme = () => {
-    setTheme(prev => (prev === 'light' ? 'dark' : 'light'));
-  };
-
+  const toggleTheme = () =>
+    setTheme((current) => (current === "light" ? "dark" : "light"));
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme }}>
       {children}
     </ThemeContext.Provider>
   );
-};
+}
